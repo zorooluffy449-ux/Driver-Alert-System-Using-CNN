@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Driver Alert System | AI Dashboard</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="/static/js/chart.min.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <header>
+            <div class="logo">
+                <span class="icon">🚗</span>
+                <h1>SafeDrive <span>CNN</span></h1>
+            </div>
+            <div class="system-meta">
+                <div class="stat-item">
+                    <span class="label">Uptime</span>
+                    <span class="val" id="uptime">00:00:00</span>
+                </div>
+                <div class="status-badge" id="global-status">
+                    <div class="dot green"></div>
+                    System Online
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN LAYOUT -->
+        <main>
+            <div class="primary-view">
+                <div class="card glass stream-card">
+                    <div class="card-header">
+                        <h3>AI <span>Neural Feed</span></h3>
+                        <div class="header-actions">
+                            <span class="recording-tag"><span class="dot red blink"></span> LIVE</span>
+                        </div>
+                    </div>
+                    <div class="video-frame">
+                        <img src="{{ url_for('video_feed') }}" alt="Webcam Stream" id="video-stream">
+                    </div>
+                </div>
+
+                <!-- ANALYTICS CHART -->
+                <div class="card glass chart-card">
+                    <div class="card-header">
+                        <h4>Fatigue <span>Real-time Wave</span></h4>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="fatigueChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- INCIDENT GALLERY -->
+                <div class="card glass gallery-card">
+                    <div class="card-header">
+                        <h4>Incident <span>Evidence 📸</span></h4>
+                    </div>
+                    <div class="snapshot-rack" id="snapshot-rack">
+                        <!-- Evidence photos will appear here -->
+                        <div class="placeholder-msg">Snapshots will appear here upon fatigue detection.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DASHBOARD Sidebar -->
+            <div class="dashboard-controls">
+                <!-- SCORE CARD -->
+                <div class="card glass score-card">
+                    <div class="stat-header">
+                        <h4>Driver <span>Performance</span></h4>
+                        <span id="driver-perf" class="badge green">100%</span>
+                    </div>
+                    <div class="risk-display">
+                        <h2 id="fatigue-score">0</h2>
+                        <div id="fatigue-lvl-badge" class="level-badge lv0">fully alert</div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="fill" id="score-fill"></div>
+                    </div>
+                </div>
+
+                <!-- ANALYTICS PANEL (Pro Features) -->
+                <div class="card glass analytics-card">
+                    <h4>Real-Time <span>Monitoring</span></h4>
+                    <div class="meta-row">
+                        <div class="meta-item">
+                            <span class="tiny-label">Attention</span>
+                            <span id="focus-status" class="blue-text text-glow">FOCUSED</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="tiny-label">Alerts</span>
+                            <span id="alert-count" class="red-text">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SETTINGS PANEL -->
+                <div class="card glass settings-card">
+                    <h4>System <span>Tuning</span></h4>
+                    <div class="setting-item toggle" style="margin-top: 20px;">
+                        <label for="night-mode-btn">🌙 Night Mode</label>
+                        <button id="night-mode-btn" class="toggle-btn active" onclick="toggleNightMode()">ON</button>
+                    </div>
+                    <div class="setting-item toggle">
+                        <label for="voice-toggle">🔊 Vocal AI Alerts</label>
+                        <input type="checkbox" id="voice-toggle" checked>
+                    </div>
+                </div>
+
+                <!-- 🆘 EMERGENCY SYSTEM -->
+                <div class="card glass emergency-card">
+                    <div class="card-header">
+                        <h4>Emergency <span>Status</span></h4>
+                        <button class="settings-mini-btn" id="open-emergency-btn">⚙️</button>
+                    </div>
+                    <div class="contact-preview">
+                        <p id="display-contact-name">Family Member</p>
+                        <span id="display-contact-email">emergency-contact@gmail.com</span>
+                    </div>
+                    <div class="last-alert-log" id="last-alert-container">
+                        <div class="status-row">
+                            <span class="tiny-badge-label">LAST AUTO-ALERT:</span>
+                            <span id="mail-status-badge" class="badge">READY</span>
+                        </div>
+                        <p><b id="last-alert-time">--:--</b> - <span id="last-alert-reason">Waiting for events...</span>
+                        </p>
+                    </div>
+                    <p class="small-hint">System is ARMED for auto-safety alerts.</p>
+                </div>
+
+                <!-- SETTINGS MODAL -->
+                <div class="modal-overlay" id="emergency-modal">
+                    <div class="modal-card glass">
+                        <h3>Emergency <span>Settings</span></h3>
+                        <div class="input-group">
+                            <label for="input-contact-name">Contact Name</label>
+                            <input type="text" id="input-contact-name" placeholder="Name (e.g. Dad)">
+                        </div>
+                        <div class="input-group">
+                            <label for="input-contact-email">Emergency Email</label>
+                            <input type="email" id="input-contact-email" placeholder="email@gmail.com">
+                        </div>
+                        <div class="modal-actions">
+                            <button class="btn-info" id="test-email-btn">🧪 Test Connection</button>
+                            <button class="btn-secondary" id="close-modal-btn">Cancel</button>
+                            <button class="btn-primary" id="save-contact-btn">Save Changes</button>
+                        </div>
+                        <p id="test-report"
+                            style="margin-top:10px; font-size:0.8rem; text-align:center; color:#58a6ff;"></p>
+                    </div>
+                </div>
+
+                <!-- EVENT HISTORY -->
+                <div class="card glass history-card">
+                    <h4>Timeline <span>Logs</span></h4>
+                    <div class="event-list" id="event-history">
+                        <p class="empty-msg">Waiting for logs...</p>
+                    </div>
+                </div>
+
+                <!-- 📧 EMAIL DIAGNOSTIC TERMINAL -->
+                <div class="card glass diagnostic-card">
+                    <h4>Email <span>Diagnostic Log</span></h4>
+                    <div class="event-list terminal-log" id="email-diagnostic-logs">
+                        <p class="empty-msg">Awaiting first email event...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- FOOTER LOGS -->
+        <footer>
+            <div class="project-info">
+                <p>&copy; 2026 AI Driver Safety Project | Mini-Project DL</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- SCRIPT -->
+    <script src="/static/js/script.js"></script>
+</body>
+
+</html>

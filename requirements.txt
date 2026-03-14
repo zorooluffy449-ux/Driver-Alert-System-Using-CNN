@@ -1,0 +1,10 @@
+flask
+opencv-python
+tensorflow
+numpy
+pygame
+matplotlib
+requests
+imutils
+werkzeug
+pyttsx3
